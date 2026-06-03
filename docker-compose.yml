@@ -1,0 +1,37 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8081:80"
+    volumes:
+      - ./httpdocs:/var/www/html
+      - ./private:/var/www/private
+    environment:
+      DB_HOST: db
+      DB_NAME: kpss
+      DB_USER: kpss
+      DB_PASS: kpss
+      APP_ENV: local
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mariadb:11.4
+    ports:
+      - "3307:3306"
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: kpss
+      MARIADB_USER: kpss
+      MARIADB_PASSWORD: kpss
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  db_data:
